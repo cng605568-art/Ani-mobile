@@ -153,9 +153,12 @@ class TuiAnimeRow extends StatelessWidget {
               child: Text(pad2(index), style: AppType.mono(size: 10.5, color: AppColors.faint)),
             ),
             SizedBox(
-              width: 46,
+              width: 62,
               child: Text(
                 eps > 0 ? 'EP ${pad2(eps)}' : 'EP --',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
                 style: AppType.mono(size: 10.5, color: AppColors.muted),
               ),
             ),

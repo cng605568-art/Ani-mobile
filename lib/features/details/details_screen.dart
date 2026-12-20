@@ -418,16 +418,18 @@ class _ActionRow extends StatelessWidget {
     final active = window.whereType<CachedEpisode>().where((c) => c.status.isActive).toList();
     final done = window.whereType<CachedEpisode>().where((c) => c.status == CacheStatus.done).length;
 
-    String cacheLabel = 'CACHE NEXT ${window.length}';
+    String cacheLabel = window.length == 1 ? 'CACHE OFFLINE' : 'CACHE NEXT ${window.length}';
     IconData cacheIcon = LucideIcons300.arrowDownToLine;
     Widget? trailing;
     if (active.isNotEmpty) {
       final current = active.firstWhere((c) => c.status == CacheStatus.downloading, orElse: () => active.first);
-      cacheLabel = 'CACHING ${done + 1}/${window.length} · ${(current.progress * 100).round()}%';
+      cacheLabel = window.length == 1
+          ? '${(current.progress * 100).round()}%'
+          : '${done + 1}/${window.length} · ${(current.progress * 100).round()}%';
       cacheIcon = LucideIcons300.loaderCircle;
       trailing = const StatusDot(size: 5, pulse: true);
     } else if (window.isNotEmpty && done == window.length) {
-      cacheLabel = '$done CACHED';
+      cacheLabel = window.length == 1 ? 'CACHED' : '$done CACHED';
       cacheIcon = LucideIcons300.circleCheck;
     }
 

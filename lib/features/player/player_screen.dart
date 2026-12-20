@@ -104,7 +104,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _hideTimer?.cancel();
     _playingSub?.cancel();
     _controller.dispose();
-    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
+    // Back to whatever the system/user allows outside the player.
+    SystemChrome.setPreferredOrientations(const <DeviceOrientation>[]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
