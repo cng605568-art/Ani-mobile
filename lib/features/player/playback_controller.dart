@@ -169,6 +169,10 @@ class PlaybackController {
   AnimeModel get anime => _anime;
   int get episode => _episode;
   ResolveSession? get session => _session;
+
+  /// Candidates that already failed during this episode (shown dimmed in
+  /// the source menu).
+  Set<String> get failedIds => Set.unmodifiable(_failed);
   bool get hasNext => _anime.availableEpisodes > 0 && _episode < _anime.availableEpisodes;
   bool get hasPrevious => _episode > 1;
 

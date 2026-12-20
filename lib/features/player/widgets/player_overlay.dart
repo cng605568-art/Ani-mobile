@@ -127,7 +127,9 @@ class PlayerControls extends StatelessWidget {
           ),
         ),
 
-        // Centre transport.
+        // Centre transport (the status panel owns the centre while loading,
+        // on error and at the end of an episode).
+        if (state.phase == PlaybackPhase.playing)
         Center(
           child: Row(
             mainAxisSize: MainAxisSize.min,

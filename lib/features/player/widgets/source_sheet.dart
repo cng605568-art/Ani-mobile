@@ -36,6 +36,7 @@ class _SourceSheet extends StatelessWidget {
     final qualities = (session != null && current != null) ? session.qualitiesFor(current.providerId) : <ValidatedStream>[];
     final providers = session?.bestPerProvider() ?? const <ValidatedStream>[];
     final failures = session?.failures ?? const <String, String>{};
+    final failed = controller.failedIds;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
@@ -58,6 +59,7 @@ class _SourceSheet extends StatelessWidget {
               for (final q in qualities)
                 _Row(
                   selected: q.id == current?.id,
+                  failed: failed.contains(q.id),
                   title: q.source.qualityLabel,
                   meta: q.source.bandwidthCap != null ? '${(q.source.bandwidthCap! / 1000).round()} KBPS' : q.source.kind.label,
                   onTap: () => pick(q),
@@ -68,8 +70,11 @@ class _SourceSheet extends StatelessWidget {
               for (final p in providers)
                 _Row(
                   selected: p.providerId == current?.providerId,
+                  failed: failed.contains(p.id),
                   title: p.source.providerName,
-                  meta: '${p.source.qualityLabel} · ${p.source.kind.label} · ${p.latency.inMilliseconds}MS',
+                  meta: failed.contains(p.id)
+                      ? 'FAILED IN PLAYBACK'
+                      : '${p.source.qualityLabel} · ${p.source.kind.label} · ${p.latency.inMilliseconds}MS',
                   onTap: () => pick(p),
                 ),
             ],
@@ -96,9 +101,10 @@ class _SourceSheet extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.selected, required this.title, required this.meta, required this.onTap});
+  const _Row({required this.selected, required this.title, required this.meta, required this.onTap, this.failed = false});
 
   final bool selected;
+  final bool failed;
   final String title;
   final String meta;
   final VoidCallback onTap;
@@ -120,10 +126,14 @@ class _Row extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: AppType.mono(size: 11.5, weight: FontWeight.w600, color: selected ? AppColors.text : AppColors.muted),
+                style: AppType.mono(
+                  size: 11.5,
+                  weight: FontWeight.w600,
+                  color: failed ? AppColors.faint : (selected ? AppColors.text : AppColors.muted),
+                ),
               ),
             ),
-            Text(meta, style: AppType.mono(size: 10, color: AppColors.muted)),
+            Text(meta, style: AppType.mono(size: 10, color: failed ? AppColors.faint : AppColors.muted)),
             if (selected) ...[
               const SizedBox(width: Gap.sm),
               const Icon(LucideIcons300.check, size: 14, color: AppColors.text),
