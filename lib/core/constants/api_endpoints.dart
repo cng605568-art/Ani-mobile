@@ -13,7 +13,7 @@ abstract final class ApiEndpoints {
   /// Remote provider config. Edit this file in the repo and every installed
   /// app picks up the new scraper rules on its next launch; no rebuild needed.
   static const String defaultProviderConfigUrl =
-      'https://raw.githubusercontent.com/cng605568-art/Ani-mobile/main/assets/config/providers.json';
+      'https://raw.githubusercontent.com/cng605568-art/Ani-mobile/ci-smoke/assets/config/providers.json';
 
   /// Bundled fallback used on first launch and whenever the remote config is
   /// unreachable and nothing is cached yet.

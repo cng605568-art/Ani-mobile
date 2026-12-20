@@ -6,6 +6,22 @@
   },
   "providers": [
     {
+      "id": "demo-broken-segments",
+      "type": "demo",
+      "name": "BROKEN SEGMENTS",
+      "priority": 1,
+      "enabled": true,
+      "params": {
+        "streams": [
+          {
+            "url": "https://raw.githubusercontent.com/cng605568-art/Ani-mobile/ci-smoke/tool/broken.m3u8",
+            "kind": "hls",
+            "height": 1080
+          }
+        ]
+      }
+    },
+    {
       "id": "demo-dead-mirror",
       "type": "demo",
       "name": "DEAD MIRROR",
@@ -13,7 +29,10 @@
       "enabled": true,
       "params": {
         "streams": [
-          { "url": "https://test-streams.mux.dev/this-mirror-is-down/master.m3u8", "kind": "hls" }
+          {
+            "url": "https://test-streams.mux.dev/this-mirror-is-down/master.m3u8",
+            "kind": "hls"
+          }
         ]
       }
     },
@@ -26,7 +45,11 @@
       "params": {
         "rotate": true,
         "streams": [
-          { "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", "kind": "hls", "label": "Big Buck Bunny" }
+          {
+            "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            "kind": "hls",
+            "label": "Big Buck Bunny"
+          }
         ]
       }
     },
@@ -39,7 +62,11 @@
       "params": {
         "rotate": true,
         "streams": [
-          { "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8", "kind": "hls", "label": "Tears of Steel" }
+          {
+            "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+            "kind": "hls",
+            "label": "Tears of Steel"
+          }
         ]
       }
     },
@@ -52,7 +79,11 @@
       "params": {
         "rotate": true,
         "streams": [
-          { "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8", "kind": "hls", "label": "Bipbop" }
+          {
+            "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+            "kind": "hls",
+            "label": "Bipbop"
+          }
         ]
       }
     },
@@ -65,7 +96,12 @@
       "params": {
         "rotate": true,
         "streams": [
-          { "url": "https://media.w3.org/2010/05/sintel/trailer.mp4", "kind": "mp4", "height": 480, "label": "Sintel trailer" }
+          {
+            "url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+            "kind": "mp4",
+            "height": 480,
+            "label": "Sintel trailer"
+          }
         ]
       }
     },
@@ -76,7 +112,9 @@
       "priority": 50,
       "enabled": false,
       "params": {
-        "headers": { "Referer": "https://example.com/" },
+        "headers": {
+          "Referer": "https://example.com/"
+        },
         "search": {
           "url": "https://example.com/api/search?q={query}",
           "listPath": "results",

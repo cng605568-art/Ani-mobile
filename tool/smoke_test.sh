@@ -24,34 +24,26 @@ adb shell settings put secure immersive_mode_confirmations confirmed || true
 
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb logcat -c
-adb shell am start -n "$PKG/.MainActivity"
+adb shell am start -n "/.MainActivity"
 sleep 30
-shot 01-home-grid; dump home
-tap home 'TUI list' && sleep 3 && shot 02-home-tui
-dump tui; tap tui '^0?3$' || tap tui '^EP [0-9-]+' 2
+shot 01-home; dump home
+tap home 'Search anime' && sleep 3 && adb shell input text "frieren" && sleep 8
+shot 02-search; dump search
+tap search '^01$' || tap search 'Frieren' 0
 sleep 8; shot 03-details; dump details
-tap details 'CACHE NEXT|CACHE OFFLINE' && sleep 5 && shot 04-details-caching
-dump details2; tap details2 '(PLAY|RESUME) EP'
-sleep 8; dismiss_system 1
-sleep 15; shot 05-player
-adb shell input tap 1200 760; sleep 1; shot 06-player-controls
-adb shell input tap 2140 72; sleep 3; shot 07-sources; back
-sleep 25; shot 08-player-later
-back; sleep 3; shot 09-details-after-watch
-sleep 20; shot 10-details-cache-progress
-back; sleep 3; shot 11-home-continue; dump home2
-tap home2 'Search anime' && sleep 3 && adb shell input text "frieren" && sleep 6 && shot 12-search
-back; back; sleep 2
-dump home3
-xy=$(python3 tool/smoke_find.py "$OUT/home3.xml" 'Cold launch') && { set -- $xy; adb shell input tap 980 $2; echo "toggle instant resume at 980 $2"; }
-sleep 2; shot 13-instant-on
-adb shell am force-stop "$PKG"; sleep 2
-adb shell am start -n "$PKG/.MainActivity"
-sleep 25; dismiss_system 2; shot 14-instant-resume-launch; dump resume
-sleep 10; shot 15-instant-resume-playing
-tap resume 'BROWSE' && sleep 4 && shot 16-browse-home
+tap details '(PLAY|RESUME) EP'
+sleep 6; shot 04-player-opening
+sleep 4; shot 05-player-failover
+sleep 14; shot 06-player-playing
+for i in 1 2 3; do
+  dump pl$i
+  if python3 tool/smoke_find.py "$OUT/pl$i.xml" 'Quality & sources' >/dev/null; then tap pl$i 'Quality & sources'; break; fi
+  adb shell input tap 1200 760; sleep 1
+done
+sleep 3; shot 07-sources-sheet; dump sheet
+back; sleep 2; shot 08-after-sheet
 adb logcat -d > "$OUT/logcat.txt"
 grep -E " E flutter|E/flutter|overflowed|EXCEPTION CAUGHT|Unhandled Exception" "$OUT/logcat.txt" | head -200 > "$OUT/errors.txt" || true
-grep -E " I flutter" "$OUT/logcat.txt" | tail -80 > "$OUT/flutter_info.txt" || true
+grep -E " I flutter|mpv" "$OUT/logcat.txt" | tail -120 > "$OUT/flutter_info.txt" || true
 echo "flutter error lines: $(wc -l < "$OUT/errors.txt")"
 exit 0
