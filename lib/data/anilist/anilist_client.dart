@@ -57,9 +57,11 @@ class AniListClient {
     final key = _searchKey(q, format);
     final hit = _searchCache[key];
     if (hit != null) return hit;
+    // Omit `format` entirely for "all": an explicit null is not the same as
+    // "no filter" to every GraphQL server.
     final data = await _query(AniListQueries.search, {
       'search': q,
-      'format': format.value,
+      if (format.value != null) 'format': format.value,
       'perPage': 30,
     });
     final list = _mediaList(data);

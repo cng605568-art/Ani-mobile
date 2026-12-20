@@ -413,23 +413,37 @@ class PlaybackController {
     if (!playing) _saveProgress();
   }
 
-  void _saveProgress({bool finished = false}) {
+  /// [deferred] pushes the provider write to the next event-loop turn; it is
+  /// used from `dispose`, where Riverpod forbids modifying providers while
+  /// the widget tree is being torn down.
+  void _saveProgress({bool finished = false, bool deferred = false}) {
     final duration = player.state.duration;
     if (duration <= Duration.zero || !_hasStarted) return;
     _lastSavedAt = DateTime.now();
-    _history.saveProgress(
-      anime: _anime.toSnapshot(),
-      episode: _episode,
-      position: finished ? duration : player.state.position,
-      duration: duration,
-    );
+    final anime = _anime.toSnapshot();
+    final episode = _episode;
+    final position = finished ? duration : player.state.position;
+    void write() => _history.saveProgress(anime: anime, episode: episode, position: position, duration: duration);
+    if (deferred) {
+      Future<void>(write);
+    } else {
+      write();
+    }
   }
 
   /// Persist and clean up before moving off the current episode.
-  void _leaveEpisode() {
+  void _leaveEpisode({bool deferred = false}) {
     if (_current == null) return;
-    _saveProgress();
-    if (_finishedMarked) unawaited(_offline.onEpisodeWatched(_anime.id, _episode));
+    _saveProgress(deferred: deferred);
+    if (_finishedMarked) {
+      final animeId = _anime.id;
+      final episode = _episode;
+      if (deferred) {
+        Future<void>(() => _offline.onEpisodeWatched(animeId, episode));
+      } else {
+        unawaited(_offline.onEpisodeWatched(animeId, episode));
+      }
+    }
   }
 
   void _prefetchNext() {
@@ -572,8 +586,9 @@ class PlaybackController {
 
   Future<void> dispose() async {
     if (_disposed) return;
-    _leaveEpisode();
-    _history.flush();
+    _leaveEpisode(deferred: true);
+    final history = _history;
+    Future<void>(history.flush);
     _disposed = true;
     _watchdog?.cancel();
     _toastTimer?.cancel();
