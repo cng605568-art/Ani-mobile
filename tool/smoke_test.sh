@@ -24,9 +24,19 @@ adb shell settings put secure immersive_mode_confirmations confirmed || true
 
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb logcat -c
-adb shell am start -n "/.MainActivity"
+sleep 20
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+adb shell am start -n "$PKG/.MainActivity"
 sleep 30
-shot 01-home; dump home
+dump home
+for i in 1 2 3; do
+  python3 tool/smoke_find.py "$OUT/home.xml" 'Search anime' >/dev/null && break
+  echo "app not in front (attempt $i), relaunching"
+  tap home '^Wait$' || true
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+  adb shell am start -n "$PKG/.MainActivity"; sleep 15; dump home
+done
+shot 01-home
 tap home 'Search anime' && sleep 3 && adb shell input text "frieren" && sleep 8
 shot 02-search; dump search
 tap search '^01$' || tap search 'Frieren' 0
