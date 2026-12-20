@@ -84,7 +84,8 @@ lib/
 │   ├── anilist/     GraphQL client, queries, Riverpod providers
 │   ├── aniskip/     OP/ED timestamps
 │   └── providers/   StreamProvider, ProviderOrchestrator, validator, config loader,
-│                    sample/ (demo provider), template/ (rules-driven provider)
+│                    miruro/ (Miruro scraper), sample/ (demo provider),
+│                    template/ (rules-driven provider)
 └── features/
     ├── home/        top bar, Instant Resume card, Continue Watching, grid / TUI list
     ├── search/      debounced search, SUB/DUB + format chips, recent queries
@@ -99,14 +100,18 @@ Metadata (AniList), stream resolution (`ProviderOrchestrator`) and playback
 
 ## Providers
 
-The bundled config ships **sample providers only**. They serve openly licensed
-test streams (Blender Foundation open movies and vendor test assets from Mux,
-Unified Streaming, Apple and W3C) for every episode, so the whole pipeline works
-out of the box. A deliberately dead mirror shows silent failover in action: open
-the sources menu in the player to see it listed under *Unavailable*.
+The bundled config's primary provider is **`miruro`**, which resolves streams
+straight from Miruro's pages with the same two steps as ani-cli: search by
+title and match the AniList id, then read the episode page's servers, headers
+and subtitles. Every server becomes its own candidate, so failover moves to the
+next host on its own.
 
-To use real sources you have the right to stream, add entries to
-`providers.json` or implement a new provider type.
+The **sample providers** are still in the config but disabled. They serve
+openly licensed test streams (Blender Foundation open movies and vendor test
+assets from Mux, Unified Streaming, Apple and W3C) for every episode; set
+`"enabled": true` on them to exercise the pipeline without a real source. A
+deliberately dead mirror shows silent failover in action: open the sources
+menu in the player to see it listed under *Unavailable*.
 
 ### Config schema
 
@@ -117,7 +122,7 @@ To use real sources you have the right to stream, add entries to
   "providers": [
     {
       "id": "my-source",          // unique
-      "type": "template",         // "demo" | "template" | your own type
+      "type": "template",         // "miruro" | "template" | "demo" | your own type
       "name": "MY SOURCE",        // label shown in the player
       "priority": 10,             // lower wins ties
       "enabled": true,
@@ -126,6 +131,10 @@ To use real sources you have the right to stream, add entries to
   ]
 }
 ```
+
+**`miruro` params:** `baseUrl` (default `https://miruro.cx`; change it here
+when the site moves domains) and `headers` (extra headers for Miruro's own
+pages). Stream headers (`Referer`/`Origin`) come from each server.
 
 **`demo` params:** `streams: [{url, kind: "hls"|"mp4", height?, label?, headers?}]`,
 `rotate` (episode N gets stream N mod count), `headers`.

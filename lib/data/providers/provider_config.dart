@@ -33,7 +33,7 @@ class ProviderSpec {
   /// Unique id, e.g. `demo-mux`.
   final String id;
 
-  /// Implementation to instantiate: `demo` or `template`.
+  /// Implementation to instantiate: `miruro`, `template` or `demo`.
   final String type;
 
   /// Short uppercase label shown in the player, e.g. `DEMO·MUX`.

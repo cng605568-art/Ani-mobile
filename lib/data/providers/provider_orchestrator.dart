@@ -11,6 +11,7 @@ import '../../core/network/reachability.dart';
 import '../../core/storage/preferences.dart';
 import '../../core/storage/settings_repository.dart';
 import '../models/stream_source.dart';
+import 'miruro/miruro_stream_provider.dart';
 import 'provider_config.dart';
 import 'sample/demo_stream_provider.dart';
 import 'stream_provider.dart';
@@ -22,6 +23,7 @@ StreamProvider? buildStreamProvider(ProviderSpec spec, Dio dio) {
   return switch (spec.type) {
     'demo' => DemoStreamProvider(spec),
     'template' => TemplateStreamProvider(spec, dio),
+    'miruro' => MiruroStreamProvider(spec, dio),
     _ => null,
   };
 }
