@@ -1,0 +1,44 @@
+name: ani_mobile
+description: "Ani: an ani-cli inspired anime player for Android and iOS. Fast launch, silent source failover, libmpv playback."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material moved out of the Flutter SDK into its own package (Flutter 3.47+).
+  material_ui: ^1.11.0
+
+  # State management & routing
+  flutter_riverpod: ^3.0.0
+  go_router: ^18.0.0
+
+  # Networking, downloads & storage
+  dio: ^5.8.0
+  path_provider: ^2.1.5
+  shared_preferences: ^2.5.3
+
+  # libmpv playback
+  media_kit: ^1.2.0
+  media_kit_video: ^2.0.0
+  media_kit_libs_video: ^1.0.6
+
+  # UI
+  cached_network_image: ^4.1.0
+  # Maintained successor of the archived `lucide_icons` package; ships the
+  # 1.5px-stroke weight (LucideIcons300) the design system calls for.
+  lucide_icons_flutter: ^4.0.0
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/config/

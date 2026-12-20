@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "updated": "2026-12-20",
+  "playback": {
+    "stallTimeoutSeconds": 5
+  },
+  "providers": [
+    {
+      "id": "demo-dead-mirror",
+      "type": "demo",
+      "name": "DEAD MIRROR",
+      "priority": 5,
+      "enabled": true,
+      "params": {
+        "streams": [
+          { "url": "https://test-streams.mux.dev/this-mirror-is-down/master.m3u8", "kind": "hls" }
+        ]
+      }
+    },
+    {
+      "id": "demo-mux",
+      "type": "demo",
+      "name": "DEMO·MUX",
+      "priority": 10,
+      "enabled": true,
+      "params": {
+        "rotate": true,
+        "streams": [
+          { "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", "kind": "hls", "label": "Big Buck Bunny" }
+        ]
+      }
+    },
+    {
+      "id": "demo-usp",
+      "type": "demo",
+      "name": "DEMO·USP",
+      "priority": 20,
+      "enabled": true,
+      "params": {
+        "rotate": true,
+        "streams": [
+          { "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8", "kind": "hls", "label": "Tears of Steel" }
+        ]
+      }
+    },
+    {
+      "id": "demo-apple",
+      "type": "demo",
+      "name": "DEMO·APPLE",
+      "priority": 30,
+      "enabled": true,
+      "params": {
+        "rotate": true,
+        "streams": [
+          { "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8", "kind": "hls", "label": "Bipbop" }
+        ]
+      }
+    },
+    {
+      "id": "demo-w3c",
+      "type": "demo",
+      "name": "DEMO·W3C",
+      "priority": 40,
+      "enabled": true,
+      "params": {
+        "rotate": true,
+        "streams": [
+          { "url": "https://media.w3.org/2010/05/sintel/trailer.mp4", "kind": "mp4", "height": 480, "label": "Sintel trailer" }
+        ]
+      }
+    },
+    {
+      "id": "template-example",
+      "type": "template",
+      "name": "TEMPLATE EXAMPLE",
+      "priority": 50,
+      "enabled": false,
+      "params": {
+        "headers": { "Referer": "https://example.com/" },
+        "search": {
+          "url": "https://example.com/api/search?q={query}",
+          "listPath": "results",
+          "idField": "id",
+          "titleField": "title"
+        },
+        "episode": {
+          "url": "https://example.com/api/episode/{showId}/{episode}?lang={translation}",
+          "listPath": "sources",
+          "urlField": "url",
+          "qualityField": "quality",
+          "kindField": "type"
+        }
+      }
+    }
+  ]
+}
