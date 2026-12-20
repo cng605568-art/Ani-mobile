@@ -26,6 +26,6 @@ abstract final class HttpDefaults {
   /// Merge provider-specific headers over the defaults.
   static Map<String, String> merge(Map<String, String>? extra) => {
         ...headers,
-        if (extra != null) ...extra,
+        ...?extra,
       };
 }
