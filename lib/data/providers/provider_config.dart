@@ -123,21 +123,36 @@ class ProviderConfigLoader {
 
   final Dio _dio;
   final SharedPreferences _prefs;
+  ProviderConfig? _bundled;
 
+  Future<ProviderConfig> _loadBundled() async => _bundled ??= ProviderConfig.parse(
+        await rootBundle.loadString(ApiEndpoints.providerConfigAsset),
+        ConfigOrigin.bundled,
+      );
+
+  /// The cached remote copy, unless it is older than the rules this build
+  /// ships with (then the bundled config wins and the stale cache is dropped).
   Future<ProviderConfig> loadLocal() async {
+    final bundled = await _loadBundled();
     final cached = _prefs.getString(PrefKeys.providerConfigCache);
     if (cached != null) {
-      try {
-        return ProviderConfig.parse(cached, ConfigOrigin.cached);
-      } catch (_) {
-        await _prefs.remove(PrefKeys.providerConfigCache);
-      }
+      final config = _tryParse(cached, ConfigOrigin.cached);
+      if (config != null && config.version >= bundled.version) return config;
+      await _prefs.remove(PrefKeys.providerConfigCache);
     }
-    final bundled = await rootBundle.loadString(ApiEndpoints.providerConfigAsset);
-    return ProviderConfig.parse(bundled, ConfigOrigin.bundled);
+    return bundled;
   }
 
-  /// Returns null when the remote file is unreachable or invalid.
+  static ProviderConfig? _tryParse(String raw, ConfigOrigin origin) {
+    try {
+      return ProviderConfig.parse(raw, origin);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Returns null when the remote file is unreachable, invalid, or older than
+  /// the bundled config (e.g. a new build whose rules are not on `main` yet).
   Future<ProviderConfig?> fetchRemote(String url) async {
     try {
       final res = await _dio.get<String>(
@@ -152,6 +167,7 @@ class ProviderConfigLoader {
       if (raw == null) return null;
       final config = ProviderConfig.parse(raw, ConfigOrigin.remote);
       if (config.providers.isEmpty) return null;
+      if (config.version < (await _loadBundled()).version) return null;
       await _prefs.setString(PrefKeys.providerConfigCache, raw);
       return config;
     } catch (_) {
