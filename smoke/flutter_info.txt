@@ -1,0 +1,7 @@
+12-20 11:48:30.709  4792  4901 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-20 11:48:30.912  4792  4924 I flutter : The Dart VM service is listening on http://127.0.0.1:41063/FqpgNkTr1RU=/
+12-20 11:48:32.751  4792  4792 I flutter : media_kit: NativeReferenceHolder: Allocated 134400941888208
+12-20 11:49:38.855  4792  4792 I flutter : media_kit: Emulator detected.
+12-20 11:49:38.857  4792  4792 I flutter : media_kit: Enforcing S/W rendering.
+12-20 11:49:50.218  4792  4792 I flutter : VideoOutput.Resize
+12-20 11:49:50.241  4792  4792 I flutter : {rect: {top: 0, left: 0, width: 1920, height: 1080}, wid: 13322, handle: 134401748401488, id: 0}
