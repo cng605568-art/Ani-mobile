@@ -81,7 +81,15 @@ jobs:
       - name: Build release APKs (one per ABI)
         run: |
           set -o pipefail
-          flutter build apk --release --split-per-abi --build-number=${{ github.run_number }} 2>&1 | tee build.log
+          # Retry: Gradle/Maven downloads on hosted runners occasionally flake.
+          for attempt in 1 2 3; do
+            if flutter build apk --release --split-per-abi --build-number=${{ github.run_number }} 2>&1 | tee build.log; then
+              exit 0
+            fi
+            echo "::warning::Android build attempt $attempt failed, retrying"
+            sleep 20
+          done
+          exit 1
 
       - name: Sign with release key (when secrets are set)
         if: env.ANDROID_KEYSTORE_BASE64 != ''
@@ -142,7 +150,14 @@ jobs:
       - name: Build (no codesign)
         run: |
           set -o pipefail
-          flutter build ios --release --no-codesign --build-number=${{ github.run_number }} 2>&1 | tee build.log
+          for attempt in 1 2 3; do
+            if flutter build ios --release --no-codesign --build-number=${{ github.run_number }} 2>&1 | tee build.log; then
+              exit 0
+            fi
+            echo "::warning::iOS build attempt $attempt failed, retrying"
+            sleep 20
+          done
+          exit 1
 
       - name: Package unsigned IPA
         run: |
