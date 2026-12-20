@@ -32,7 +32,8 @@ import '../stream_provider.dart';
 /// }
 /// ```
 class MiruroStreamProvider extends StreamProvider {
-  MiruroStreamProvider(super.spec, this._dio);
+  MiruroStreamProvider(super.spec, this._dio, {Map<String, String>? showPaths})
+      : _showPaths = showPaths ?? _sharedShowPaths;
 
   static const String defaultBaseUrl = 'https://miruro.cx';
 
@@ -41,8 +42,11 @@ class MiruroStreamProvider extends StreamProvider {
 
   final Dio _dio;
 
-  /// AniList id → Miruro show path, e.g. `/watch/wHWR9m4VQ8GLW4GP9_ZTblQXn9f0phB8`.
-  final Map<int, String> _showPaths = {};
+  /// `{baseUrl}#{anilistId}` → Miruro show path, e.g.
+  /// `/watch/wHWR9m4VQ8GLW4GP9_ZTblQXn9f0phB8`. Shared by every instance,
+  /// because the orchestrator rebuilds providers when the config refreshes.
+  static final Map<String, String> _sharedShowPaths = {};
+  final Map<String, String> _showPaths;
 
   late final String _baseUrl = _normalizeBaseUrl(spec.params['baseUrl']);
 
@@ -65,7 +69,7 @@ class MiruroStreamProvider extends StreamProvider {
     } on DioException catch (e) {
       final code = e.response?.statusCode;
       // The show moved: search again next time instead of failing forever.
-      if (code == 404 || code == 410) _showPaths.remove(request.anilistId);
+      if (code == 404 || code == 410) _showPaths.remove(_cacheKey(request));
       rethrow;
     }
     return _parseEpisodePage(page, request);
@@ -74,7 +78,7 @@ class MiruroStreamProvider extends StreamProvider {
   // ------------------------------------------------------------ step 1: show
 
   Future<String?> _findShowPath(EpisodeRequest request, CancelToken? cancelToken) async {
-    final cached = _showPaths[request.anilistId];
+    final cached = _showPaths[_cacheKey(request)];
     if (cached != null) return cached;
 
     Object? lastError;
@@ -88,11 +92,13 @@ class MiruroStreamProvider extends StreamProvider {
         continue;
       }
       final path = _matchShowPath(page, request);
-      if (path != null) return _showPaths[request.anilistId] = path;
+      if (path != null) return _showPaths[_cacheKey(request)] = path;
     }
     if (lastError != null) throw lastError;
     return null;
   }
+
+  String _cacheKey(EpisodeRequest request) => '$_baseUrl#${request.anilistId}';
 
   static List<String> _searchTitles(EpisodeRequest request) {
     final seen = <String>{};

@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' hide StreamProvider;
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/storage/offline_cache_manager.dart';
+import '../../../core/storage/settings_repository.dart';
 import '../../../core/storage/watch_history_repository.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/format.dart';
@@ -14,24 +16,53 @@ import '../../../core/widgets/primitives.dart';
 import '../../../data/models/anime_model.dart';
 import '../../../data/models/episode_model.dart';
 import '../../../data/models/watch_progress.dart';
+import '../../../data/providers/provider_orchestrator.dart';
+import '../../../data/providers/stream_provider.dart';
 
 /// Horizontal strip of shows in progress. Tapping a card goes straight to
 /// the player at the saved timestamp; long-press for more.
-class ContinueWatchingStrip extends ConsumerWidget {
+class ContinueWatchingStrip extends ConsumerStatefulWidget {
   const ContinueWatchingStrip({super.key, required this.entries});
 
   final List<HistoryEntry> entries;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ContinueWatchingStrip> createState() => _ContinueWatchingStripState();
+}
+
+class _ContinueWatchingStripState extends ConsumerState<ContinueWatchingStrip> {
+  String? _warmedKey;
+
+  /// Resolve the first card's next episode in the background, so the most
+  /// likely tap opens the player on an already-validated stream.
+  void _warmUp() {
+    if (widget.entries.isEmpty) return;
+    final entry = widget.entries.first;
+    final episode = entry.nextUp();
+    final settings = ref.read(settingsProvider);
+    final key = '${entry.anime.id}:$episode:${settings.translation.name}';
+    if (_warmedKey == key) return;
+    _warmedKey = key;
+    if (ref.read(offlineCacheProvider.notifier).playable(entry.anime.id, episode) != null) return;
+    ref.read(providerOrchestratorProvider).prefetch(
+          EpisodeRequest.fromAnime(AnimeModel.fromSnapshot(entry.anime), episode, settings.translation),
+          preferredQuality: settings.preferredQuality,
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _warmUp();
+    });
     return SizedBox(
       height: 178,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Gap.lg),
-        itemCount: entries.length,
+        itemCount: widget.entries.length,
         separatorBuilder: (_, _) => const SizedBox(width: Gap.md),
-        itemBuilder: (context, i) => _ContinueCard(entry: entries[i]),
+        itemBuilder: (context, i) => _ContinueCard(entry: widget.entries[i]),
       ),
     );
   }

@@ -108,7 +108,7 @@ EpisodeRequest _request({
     return (404, 'not found');
   });
   final dio = Dio()..httpClientAdapter = adapter;
-  return (MiruroStreamProvider(spec, dio), adapter);
+  return (MiruroStreamProvider(spec, dio, showPaths: {}), adapter);
 }
 
 void main() {
@@ -176,6 +176,15 @@ void main() {
       expect(next, isNotEmpty);
     });
 
+    test('the show path survives a provider rebuild (config refresh)', () async {
+      final http = _FakeAdapter((uri) => uri.path == '/search' ? (200, _searchPage) : (200, _watchPage()));
+      final dio = Dio()..httpClientAdapter = http;
+      const spec = ProviderSpec(id: 'miruro', type: 'miruro', name: 'MIRURO', params: {'baseUrl': 'https://rebuild.example.com'});
+      await MiruroStreamProvider(spec, dio).resolve(_request());
+      await MiruroStreamProvider(spec, dio).resolve(_request());
+      expect(http.count('/search'), 1);
+    });
+
     test('matches the exact season by AniList id', () async {
       final (provider, http) = _provider();
       await provider.resolve(_request(anilistId: 182255, malId: 59978));
@@ -241,7 +250,7 @@ void main() {
 
     test('a Cloudflare challenge is reported, not treated as "no results"', () async {
       final adapter = _FakeAdapter((_) => (403, '<html><head><title>Just a moment...</title></head></html>'));
-      final provider = MiruroStreamProvider(_spec, Dio()..httpClientAdapter = adapter);
+      final provider = MiruroStreamProvider(_spec, Dio()..httpClientAdapter = adapter, showPaths: {});
 
       await expectLater(
         provider.resolve(_request()),

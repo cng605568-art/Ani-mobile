@@ -65,24 +65,29 @@ class StreamValidator {
       return [ValidatedStream(source: source, latency: probe.latency, providerPriority: priority)];
     }
 
-    // One candidate per resolution, capped at that variant's bitrate so
-    // libmpv selects it (and keeps the matching audio rendition).
+    // One candidate per resolution. A variant whose audio is muxed in is
+    // played from its own playlist: handed the master, libmpv (ffmpeg) first
+    // downloads every variant's playlist and first segment, which is most of
+    // the wait before the first frame. Variants with a separate audio
+    // rendition keep the master, capped at their bitrate so libmpv selects
+    // them together with the matching audio.
     final byHeight = <int, HlsVariant>{};
     for (final v in master.variants) {
       final h = v.height ?? 0;
       final current = byHeight[h];
       if (current == null || current.bandwidth < v.bandwidth) byHeight[h] = v;
     }
-    return byHeight.entries
-        .map(
-          (e) => ValidatedStream(
-            source: e.key == 0
-                ? source.copyWith(bandwidthCap: e.value.bandwidth)
-                : source.copyWith(height: e.key, bandwidthCap: e.value.bandwidth),
-            latency: probe.latency,
-            providerPriority: priority,
-          ),
-        )
-        .toList();
+    return byHeight.entries.map((e) {
+      final variant = e.value;
+      final direct = master.audioFor(variant.audioGroup) == null;
+      final base = direct ? source.copyWith(url: variant.uri.toString()) : source;
+      return ValidatedStream(
+        source: e.key == 0
+            ? base.copyWith(bandwidthCap: variant.bandwidth)
+            : base.copyWith(height: e.key, bandwidthCap: variant.bandwidth),
+        latency: probe.latency,
+        providerPriority: priority,
+      );
+    }).toList();
   }
 }

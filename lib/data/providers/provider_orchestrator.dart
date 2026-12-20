@@ -228,7 +228,22 @@ class ProviderOrchestrator {
   }
 
   void _apply(ProviderConfig config) {
+    final previous = _config;
     _config = config;
+    if (previous != null && config.fingerprint != null && previous.fingerprint == config.fingerprint) {
+      // Same rules (the remote copy usually matches the cache): keep the
+      // providers and every warmed-up session instead of starting cold.
+      final s = status.value;
+      status.value = OrchestratorStatus(
+        configVersion: config.version,
+        origin: config.origin,
+        providerCount: s.providerCount,
+        enabledCount: s.enabledCount,
+        unknownTypes: s.unknownTypes,
+        lastRefresh: DateTime.now(),
+      );
+      return;
+    }
     final unknown = <String>[];
     final built = <StreamProvider>[];
     for (final spec in config.providers) {

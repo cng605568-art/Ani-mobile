@@ -123,6 +123,7 @@ class PlaybackController {
         if (done) _onCompleted();
       }),
       player.stream.error.listen(_onError),
+      player.stream.buffer.listen(_onBuffer),
     ]);
     _watchdog = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -158,6 +159,7 @@ class PlaybackController {
   bool _disposed = false;
 
   Duration _lastPosition = Duration.zero;
+  Duration _lastBuffer = Duration.zero;
   DateTime _lastProgressAt = DateTime.now();
   DateTime _lastSavedAt = DateTime.fromMillisecondsSinceEpoch(0);
   Duration _pendingStart = Duration.zero;
@@ -270,9 +272,12 @@ class PlaybackController {
     _current = stream;
     _pendingStart = start;
     _lastPosition = Duration.zero;
+    _lastBuffer = Duration.zero;
     _hasStarted = false;
-    // Generous grace for the first frame; the watchdog takes over after.
-    _lastProgressAt = DateTime.now().add(const Duration(seconds: 6));
+    // Short grace for the first frame: until it shows, data arriving in the
+    // demuxer cache counts as progress (see [_onBuffer]), so only a source
+    // that delivers nothing is dropped, after grace + the stall timeout.
+    _lastProgressAt = DateTime.now().add(_startupGrace);
 
     final src = stream.source;
     final native = player.platform;
@@ -312,6 +317,26 @@ class PlaybackController {
     unawaited(_failover('ERROR'));
   }
 
+  static const Duration _startupGrace = Duration(seconds: 2);
+
+  /// Before the first frame, a growing demuxer cache means the source is
+  /// slow but alive, which is not a reason to switch.
+  void _onBuffer(Duration buffered) {
+    if (_disposed || _hasStarted || _current == null) return;
+    if (buffered <= _lastBuffer) return;
+    _lastBuffer = buffered;
+    final now = DateTime.now();
+    if (_lastProgressAt.isBefore(now)) _lastProgressAt = now;
+  }
+
+  /// Whether failing over could land on another source right now.
+  bool get _hasAlternative {
+    final session = _session;
+    if (session == null) return true; // an offline copy falls back to streaming
+    final current = _current;
+    return session.best(exclude: {..._failed, if (current != null) current.id}) != null;
+  }
+
   void _tick() {
     if (_disposed || _current == null || _switching) return;
     final phase = ui.value.phase;
@@ -325,6 +350,11 @@ class PlaybackController {
     }
     final limit = Duration(seconds: _orchestrator.stallTimeoutSeconds);
     if (now.difference(_lastProgressAt) > limit) {
+      // Still opening and nothing else to try: a slow start beats an error.
+      if (!_hasStarted && !_hasAlternative) {
+        _lastProgressAt = now;
+        return;
+      }
       unawaited(_failover('STALLED ${limit.inSeconds}S'));
     }
   }

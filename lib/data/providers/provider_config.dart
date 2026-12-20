@@ -68,6 +68,7 @@ class ProviderConfig {
     required this.origin,
     this.updated,
     this.stallTimeoutSeconds = 5,
+    this.fingerprint,
   });
 
   final int version;
@@ -78,12 +79,17 @@ class ProviderConfig {
   /// Seconds without progress before the player silently switches source.
   final int stallTimeoutSeconds;
 
+  /// Identifies the exact rules text, so re-applying an unchanged config
+  /// (cached vs. remote copy) can be skipped.
+  final int? fingerprint;
+
   ProviderConfig withOrigin(ConfigOrigin o) => ProviderConfig(
         version: version,
         providers: providers,
         origin: o,
         updated: updated,
         stallTimeoutSeconds: stallTimeoutSeconds,
+        fingerprint: fingerprint,
       );
 
   static ProviderConfig parse(String raw, ConfigOrigin origin) {
@@ -108,6 +114,7 @@ class ProviderConfig {
       providers: specs,
       origin: origin,
       stallTimeoutSeconds: ((playback['stallTimeoutSeconds'] as num?)?.toInt() ?? 5).clamp(2, 30).toInt(),
+      fingerprint: raw.trim().hashCode,
     );
   }
 }
