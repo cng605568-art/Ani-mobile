@@ -34,8 +34,8 @@ tap details 'CACHE NEXT|CACHE OFFLINE' && sleep 5 && shot 04-details-caching
 dump details2; tap details2 '(PLAY|RESUME) EP'
 sleep 8; dismiss_system 1
 sleep 15; shot 05-player
-adb shell input tap 1200 760; sleep 1; shot 06-player-controls; dump player
-tap player 'Quality & sources' && sleep 3 && shot 07-sources && back
+adb shell input tap 1200 760; sleep 1; shot 06-player-controls
+adb shell input tap 2140 72; sleep 3; shot 07-sources; back
 sleep 25; shot 08-player-later
 back; sleep 3; shot 09-details-after-watch
 sleep 20; shot 10-details-cache-progress
